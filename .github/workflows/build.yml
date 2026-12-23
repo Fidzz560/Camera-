@@ -82,9 +82,21 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      # Maven Central sering menolak server GitHub (429/403). Pakai cermin Google lebih dulu.
+      - name: Pakai cermin Maven Central
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/mirror.gradle" <<'EOT'
+          beforeSettings { settings ->
+              def cermin = 'https://maven-central.storage-download.googleapis.com/maven2/'
+              settings.pluginManagement.repositories { maven { url = uri(cermin) } }
+              settings.dependencyResolutionManagement.repositories { maven { url = uri(cermin) } }
+          }
+          EOT
+
       - name: Build debug APK
         working-directory: ${{ env.PROJECT_DIR }}
-        run: gradle :app:assembleDebug --stacktrace --no-daemon
+        run: gradle :app:assembleDebug --no-daemon
 
       - name: Beri nama APK
         working-directory: ${{ env.PROJECT_DIR }}
